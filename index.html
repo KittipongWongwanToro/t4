@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>360 Assessment Academy</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --red:#d71920;
+      --red-dark:#a80f15;
+      --red-soft:#fff1f2;
+      --ink:#18212f;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --panel:#ffffff;
+      --bg:#f5f7fb;
+      --success:#168a4a;
+      --warning:#e58a00;
+      --shadow:0 18px 45px rgba(21,31,50,.12);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%,rgba(215,25,32,.08),transparent 24%),
+        radial-gradient(circle at 92% 90%,rgba(215,25,32,.06),transparent 25%),
+        var(--bg);
+      min-height:100vh;
+    }
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh}
+    .screen{
+      display:none;
+      min-height:100vh;
+      padding:26px;
+      animation:fadeIn .45s ease;
+    }
+    .screen.active{display:block}
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:none}
+    }
+    @keyframes pulse{
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.04)}
+    }
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-7px)}
+    }
+    .container{max-width:1220px;margin:auto}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:20px;margin-bottom:22px;
+    }
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .logo{
+      width:46px;height:46px;border-radius:14px;
+      display:grid;place-items:center;color:white;
+      background:linear-gradient(135deg,var(--red),var(--red-dark));
+      box-shadow:0 10px 25px rgba(215,25,32,.25);
+      font-size:21px;
+    }
+    .brand small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+    .progress-wrap{min-width:250px}
+    .progress-label{
+      display:flex;justify-content:space-between;
+      color:var(--muted);font-size:12px;margin-bottom:7px
+    }
+    .progress{height:8px;background:#e9edf3;border-radius:99px;overflow:hidden}
+    .progress > span{
+      display:block;height:100%;width:0;
+      background:linear-gradient(90deg,var(--red),#ff5a60);
+      transition:width .4s ease;border-radius:99px
+    }
+    .card{
+      background:rgba(255,255,255,.96);
+      border:1px solid rgba(229,231,235,.9);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+    }
+    .btn{
+      border:0;border-radius:13px;padding:13px 20px;
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      font-weight:800;transition:.22s ease;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:var(--red);color:white;box-shadow:0 10px 24px rgba(215,25,32,.24)}
+    .btn-primary:hover{background:var(--red-dark)}
+    .btn-secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+    .btn-soft{background:var(--red-soft);color:var(--red)}
+    .btn-dark{background:var(--ink);color:white}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .hero{
+      min-height:calc(100vh - 52px);
+      display:grid;grid-template-columns:1.05fr .95fr;
+      overflow:hidden;
+    }
+    .hero-copy{
+      padding:70px;
+      display:flex;flex-direction:column;justify-content:center;
+      position:relative;z-index:2;
+    }
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      color:var(--red);background:var(--red-soft);
+      border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;
+      width:max-content;
+    }
+    h1{font-size:clamp(42px,6vw,76px);line-height:.98;margin:22px 0 18px;letter-spacing:-3px}
+    .hero-copy p{font-size:18px;line-height:1.7;color:var(--muted);max-width:600px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+    .hero-visual{
+      position:relative;display:grid;place-items:center;
+      background:linear-gradient(145deg,#ed1c24,#9e0c12);
+      color:white;min-height:560px;overflow:hidden;
+    }
+    .hero-visual:before,.hero-visual:after{
+      content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.18)
+    }
+    .hero-visual:before{width:520px;height:520px}
+    .hero-visual:after{width:360px;height:360px}
+    .academy-orb{
+      width:230px;height:230px;border-radius:50%;
+      background:rgba(255,255,255,.13);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.25);
+      display:grid;place-items:center;text-align:center;
+      animation:float 4s ease-in-out infinite;
+      position:relative;z-index:2;
+    }
+    .academy-orb i{font-size:72px;margin-bottom:12px}
+    .academy-orb strong{display:block;font-size:25px}
+    .academy-orb span{opacity:.8;font-size:14px}
+    .metric-row{
+      position:absolute;bottom:35px;left:30px;right:30px;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:12px;z-index:3;
+    }
+    .metric{
+      background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
+      padding:15px;border-radius:16px;backdrop-filter:blur(10px)
+    }
+    .metric b{font-size:23px;display:block}.metric small{opacity:.78}
+    .selection-card{max-width:920px;margin:25px auto;padding:34px}
+    .section-title{text-align:center;margin-bottom:28px}
+    .section-title h2{font-size:34px;margin:0 0 8px}
+    .section-title p{color:var(--muted);margin:0}
+    .avatars{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:16px
+    }
+    .avatar-option{
+      border:2px solid transparent;border-radius:18px;padding:22px 12px;
+      text-align:center;background:#f8fafc;transition:.25s ease;
+    }
+    .avatar-option:hover{transform:translateY(-4px);border-color:#ffc7ca}
+    .avatar-option.selected{border-color:var(--red);background:var(--red-soft)}
+    .avatar-face{
+      width:88px;height:88px;margin:0 auto 13px;border-radius:50%;
+      display:grid;place-items:center;font-size:46px;
+      background:white;box-shadow:0 9px 22px rgba(30,41,59,.1)
+    }
+    .avatar-option strong{display:block}.avatar-option small{color:var(--muted)}
+    .form-row{max-width:500px;margin:28px auto 0}
+    .form-row label{display:block;font-weight:800;margin-bottom:8px}
+    .input{
+      width:100%;border:1px solid var(--line);border-radius:13px;
+      padding:14px 15px;outline:none;transition:.2s;background:white
+    }
+    .input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(215,25,32,.08)}
+    .selection-actions{display:flex;justify-content:center;margin-top:22px}
+    .classroom-layout{display:grid;grid-template-columns:1fr 290px;gap:18px}
+    .classroom{padding:18px;overflow:hidden}
+    .room-front{
+      min-height:220px;background:linear-gradient(145deg,#202b3c,#111827);
+      border-radius:18px;padding:18px;display:grid;grid-template-columns:180px 1fr;gap:18px;
+      color:white;position:relative;overflow:hidden;
+    }
+    .trainer{display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .trainer-avatar{
+      width:82px;height:82px;border-radius:50%;display:grid;place-items:center;
+      background:white;color:var(--red);font-size:42px;border:5px solid rgba(255,255,255,.2)
+    }
+    .trainer b{margin-top:10px}.trainer small{opacity:.68}
+    .presentation-screen{
+      border:7px solid #d7dce4;border-bottom-width:13px;
+      border-radius:10px;background:white;color:var(--ink);
+      padding:24px;display:flex;flex-direction:column;justify-content:center;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .presentation-screen .lesson-no{color:var(--red);font-weight:900;font-size:13px;text-transform:uppercase}
+    .presentation-screen h3{font-size:28px;margin:8px 0}
+    .presentation-screen p{color:var(--muted);line-height:1.55;margin:0}
+    .seats{
+      padding:24px 5px 8px;
+      display:grid;grid-template-columns:repeat(6,1fr);gap:14px 12px;
+      perspective:700px;
+    }
+    .seat{text-align:center;position:relative}
+    .seat .person{
+      width:50px;height:50px;border-radius:50%;
+      display:grid;place-items:center;margin:auto;
+      background:#f1f5f9;font-size:26px;border:3px solid white;
+      box-shadow:0 5px 13px rgba(15,23,42,.12)
+    }
+    .seat .chair{
+      height:18px;background:#b8c0cc;border-radius:7px 7px 3px 3px;
+      margin:-5px 5px 0;transform:rotateX(35deg)
+    }
+    .seat.user .person{background:var(--red-soft);outline:3px solid var(--red);animation:pulse 2s infinite}
+    .seat-name{font-size:10px;font-weight:800;color:var(--red);margin-top:4px;height:12px}
+    .side-panel{padding:20px;height:max-content;position:sticky;top:20px}
+    .profile-mini{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .profile-mini .mini-avatar{width:50px;height:50px;border-radius:14px;background:var(--red-soft);display:grid;place-items:center;font-size:28px}
+    .profile-mini small{color:var(--muted)}
+    .action-stack{display:grid;gap:10px;margin:18px 0}
+    .action-stack .btn{width:100%;justify-content:flex-start}
+    .lesson-list{margin-top:20px}
+    .lesson-item{
+      display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #eef1f4;font-size:13px;
+    }
+    .lesson-item i{color:var(--red);margin-top:2px}
+    .lesson-item.done i{color:var(--success)}
+    .lesson-view{max-width:1000px;margin:0 auto}
+    .slide-card{min-height:500px;padding:48px;display:grid;grid-template-columns:1fr .8fr;gap:35px;align-items:center}
+    .slide-card h2{font-size:44px;line-height:1.1;margin:10px 0 18px}
+    .slide-card p,.slide-card li{color:var(--muted);line-height:1.7}
+    .slide-card ul{padding-left:20px}
+    .slide-visual{
+      min-height:330px;border-radius:22px;background:linear-gradient(145deg,var(--red-soft),white);
+      display:grid;place-items:center;border:1px solid #ffd2d4;position:relative;overflow:hidden
+    }
+    .slide-visual i{font-size:110px;color:var(--red)}
+    .slide-visual:after{
+      content:"";position:absolute;width:190px;height:190px;border:30px solid rgba(215,25,32,.07);
+      border-radius:50%;right:-60px;bottom:-70px
+    }
+    .lesson-nav{display:flex;justify-content:space-between;margin-top:18px}
+    .chatbot-button{
+      position:fixed;right:24px;bottom:24px;width:62px;height:62px;border-radius:50%;
+      border:0;color:white;background:var(--red);font-size:23px;
+      box-shadow:0 12px 30px rgba(215,25,32,.35);z-index:20;animation:float 3s ease-in-out infinite
+    }
+    .chat-panel{
+      position:fixed;right:24px;bottom:98px;width:min(390px,calc(100vw - 28px));
+      height:530px;background:white;border-radius:22px;box-shadow:0 25px 70px rgba(15,23,42,.25);
+      z-index:25;display:none;overflow:hidden;border:1px solid var(--line)
+    }
+    .chat-panel.open{display:flex;flex-direction:column;animation:fadeIn .25s ease}
+    .chat-head{background:linear-gradient(135deg,var(--red),var(--red-dark));color:white;padding:16px;display:flex;align-items:center;justify-content:space-between}
+    .chat-head strong{display:flex;align-items:center;gap:9px}
+    .chat-body{flex:1;overflow:auto;padding:15px;background:#f8fafc}
+    .bubble{max-width:86%;padding:11px 13px;border-radius:14px;margin-bottom:10px;line-height:1.5;font-size:14px}
+    .bubble.ai{background:white;border:1px solid var(--line);border-bottom-left-radius:4px}
+    .bubble.user{background:var(--red);color:white;margin-left:auto;border-bottom-right-radius:4px}
+    .suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+    .chip{border:1px solid #ffc4c7;background:white;color:var(--red);padding:7px 9px;border-radius:999px;font-size:11px}
+    .chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:white}
+    .chat-input input{flex:1}
+    .quiz-shell{max-width:900px;margin:0 auto}
+    .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .timer{
+      min-width:105px;padding:11px 14px;border-radius:13px;background:var(--ink);
+      color:white;text-align:center;font-weight:900
+    }
+    .question-card{padding:34px}
+    .question-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+    .question-card h2{font-size:28px;line-height:1.35;margin:18px 0}
+    .choices{display:grid;gap:11px}
+    .choice{
+      border:1px solid var(--line);background:white;border-radius:14px;padding:15px 16px;
+      text-align:left;font-weight:700;transition:.2s
+    }
+    .choice:hover{border-color:#ff9ca0;background:#fffafa}
+    .choice.selected{border-color:var(--red);background:var(--red-soft)}
+    .choice.correct{border-color:var(--success);background:#edfdf4;color:var(--success)}
+    .choice.wrong{border-color:#dc3545;background:#fff0f1;color:#b91c1c}
+    .explanation{
+      display:none;margin-top:18px;padding:15px;border-radius:13px;
+      background:#f1f5f9;color:#465166;line-height:1.55
+    }
+    .explanation.show{display:block}
+    .quiz-actions{display:flex;justify-content:flex-end;margin-top:20px}
+    .result-card{max-width:760px;margin:40px auto;padding:45px;text-align:center}
+    .score-ring{
+      width:170px;height:170px;border-radius:50%;margin:5px auto 22px;
+      display:grid;place-items:center;
+      background:conic-gradient(var(--red) var(--score-angle),#edf0f4 0);
+      position:relative;
+    }
+    .score-ring:before{content:"";position:absolute;inset:14px;border-radius:50%;background:white}
+    .score-ring .score-text{position:relative;z-index:2}
+    .score-ring strong{display:block;font-size:44px}.score-ring small{color:var(--muted)}
+    .status-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 17px;border-radius:999px;font-weight:900}
+    .status-badge.pass{background:#eaf9f0;color:var(--success)}
+    .status-badge.fail{background:#fff0f1;color:#b91c1c}
+    .award{font-size:82px;margin:20px 0;color:#f4b400}
+    .result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+    .leaderboard{max-width:880px;margin:0 auto;padding:24px}
+    .leader-row{
+      display:grid;grid-template-columns:55px 1fr 100px 90px;align-items:center;
+      padding:14px;border-bottom:1px solid var(--line)
+    }
+    .leader-row.header{font-size:12px;color:var(--muted);font-weight:800}
+    .rank{font-weight:900}
+    .rank.top{color:var(--red)}
+    .person-cell{display:flex;align-items:center;gap:10px;font-weight:800}
+    .person-cell span:first-child{width:38px;height:38px;border-radius:12px;background:#f1f5f9;display:grid;place-items:center;font-size:22px}
+    .score-pill{background:var(--red-soft);color:var(--red);padding:7px 11px;border-radius:99px;font-weight:900;text-align:center}
+    .certificate-modal{
+      position:fixed;inset:0;background:rgba(15,23,42,.68);z-index:40;
+      display:none;align-items:center;justify-content:center;padding:20px
+    }
+    .certificate-modal.open{display:flex}
+    .certificate{
+      width:min(900px,100%);background:white;padding:55px;border:14px solid #f2e5c3;
+      outline:3px solid #bd8c2d;outline-offset:-24px;text-align:center;position:relative
+    }
+    .certificate h2{font-family:Georgia,serif;font-size:48px;margin:10px}
+    .certificate h3{font-size:30px;color:var(--red);margin:14px}
+    .certificate p{color:var(--muted)}
+    .certificate .seal{font-size:70px;color:#c6962c}
+    .modal-actions{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+    .icon-btn{width:40px;height:40px;border:0;border-radius:10px}
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr}.hero-copy{padding:45px}.hero-visual{min-height:430px}
+      .avatars{grid-template-columns:repeat(2,1fr)}
+      .classroom-layout{grid-template-columns:1fr}.side-panel{position:static}
+      .slide-card{grid-template-columns:1fr;padding:30px}.slide-visual{min-height:250px}
+      .seats{grid-template-columns:repeat(5,1fr)}
+    }
+    @media(max-width:600px){
+      .screen{padding:14px}.topbar{align-items:flex-start}.progress-wrap{min-width:140px}
+      .hero-copy{padding:34px 25px}.hero h1{letter-spacing:-2px}
+      .metric-row{grid-template-columns:1fr;position:relative;bottom:auto;left:auto;right:auto;width:80%;margin:20px auto}
+      .hero-visual{padding:35px 0}.selection-card{padding:22px}
+      .avatars{gap:10px}.avatar-face{width:70px;height:70px;font-size:38px}
+      .room-front{grid-template-columns:1fr}.trainer{display:none}
+      .presentation-screen{min-height:200px}.seats{grid-template-columns:repeat(4,1fr);gap:12px 6px}
+      .seat .person{width:42px;height:42px;font-size:22px}
+      .slide-card h2{font-size:34px}.question-card{padding:22px}
+      .leader-row{grid-template-columns:42px 1fr 70px}.leader-row > :last-child{display:none}
+      .certificate{padding:35px 20px}.certificate h2{font-size:33px}
+    }
+    @media print{
+      body *{visibility:hidden}
+      .certificate-modal,.certificate-modal *{visibility:visible}
+      .certificate-modal{position:absolute;inset:0;background:white}
+      .certificate{width:100%;box-shadow:none}
+      .modal-actions{display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <section id="welcome" class="screen active">
+    <div class="container">
+      <div class="hero card">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="fa-solid fa-graduation-cap"></i> Interactive Learning Experience</span>
+          <h1>360 Assessment Academy</h1>
+          <p>Learn how to select participants, complete the assessment correctly, understand the timeline, and read your 360 report with confidence.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="goTo('avatar')"><i class="fa-solid fa-play"></i> Start Academy</button>
+            <button class="btn btn-secondary" onclick="showOverview()"><i class="fa-regular fa-circle-play"></i> View Overview</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="academy-orb">
+            <div>
+              <i class="fa-solid fa-people-arrows"></i>
+              <strong>Learn. Practice. Pass.</strong>
+              <span>Your 360 learning journey</span>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><b>3</b><small>Core lessons</small></div>
+            <div class="metric"><b>10</b><small>Quiz questions</small></div>
+            <div class="metric"><b>80%</b><small>Passing score</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="avatar" class="screen">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand"><div class="logo"><i class="fa-solid fa-people-group"></i></div><div>360 Academy<small>Personalize your classroom experience</small></div></div>
+      </div>
+      <div class="selection-card card">
+        <div class="section-title">
+          <h2>Choose your academy avatar</h2>
+          <p>Your avatar will join other learners in the virtual classroom.</p>
+        </div>
+        <div class="avatars">
+          <button class="avatar-option selected" data-avatar="👨" onclick="selectAvatar(this)">
+            <div class="avatar-face">👨</div><strong>Male</strong><small>Casual learner</small>
+          </button>
+          <button class="avatar-option" data-avatar="👩" onclick="selectAvatar(this)">
+            <div class="avatar-face">👩</div><strong>Female</strong><small>Casual learner</small>
+          </button>
+          <button class="avatar-option" data-avatar="👨‍💼" onclick="selectAvatar(this)">
+            <div class="avatar-face">👨‍💼</div><strong>Business Man</strong><small>Professional learner</small>
+          </button>
+          <button class="avatar-option" data-avatar="👩‍💼" onclick="selectAvatar(this)">
+            <div class="avatar-face">👩‍💼</div><strong>Business Woman</strong><small>Professional learner</small>
+          </button>
+        </div>
+        <div class="form-row">
+          <label for="learnerName">Your name</label>
+          <input id="learnerName" class="input" placeholder="Enter your name" maxlength="40" />
+        </div>
+        <div class="selection-actions">
+          <button class="btn btn-primary" onclick="enterClassroom()">Continue to Classroom <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="classroomScreen" class="screen">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand"><div class="logo"><i class="fa-solid fa-people-group"></i></div><div>360 Academy<small>Virtual Classroom</small></div></div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Academy progress</span><b id="classProgressText">0%</b></div>
+          <div class="progress"><span id="classProgress"></span></div>
+        </div>
+      </div>
+      <div class="classroom-layout">
+        <div class="classroom card">
+          <div class="room-front">
+            <div class="trainer">
+              <div class="trainer-avatar">👩‍🏫</div>
+              <b>HR Trainer</b><small>360 Assessment Team</small>
+            </div>
+            <div class="presentation-screen">
+              <span class="lesson-no">Welcome Session</span>
+              <h3>Ready to master your 360 Assessment?</h3>
+              <p>Complete all three lessons, ask the AI assistant when you need help, and score at least 80% in the quiz.</p>
+            </div>
+          </div>
+          <div id="seats" class="seats"></div>
+        </div>
+        <aside class="side-panel card">
+          <div class="profile-mini">
+            <div id="miniAvatar" class="mini-avatar">👨</div>
+            <div><strong id="miniName">Learner</strong><small>Academy participant</small></div>
+          </div>
+          <div class="action-stack">
+            <button class="btn btn-primary" onclick="startLessons()"><i class="fa-solid fa-forward-step"></i> Next Lesson</button>
+            <button class="btn btn-soft" onclick="toggleChat(true)"><i class="fa-solid fa-robot"></i> Ask AI</button>
+            <button class="btn btn-dark" onclick="startQuiz()"><i class="fa-solid fa-list-check"></i> Quiz</button>
+          </div>
+          <div class="lesson-list">
+            <strong>Learning path</strong>
+            <div id="lessonItem0" class="lesson-item"><i class="fa-regular fa-circle"></i><span>What is 360 Assessment?</span></div>
+            <div id="lessonItem1" class="lesson-item"><i class="fa-regular fa-circle"></i><span>How to select participants</span></div>
+            <div id="lessonItem2" class="lesson-item"><i class="fa-regular fa-circle"></i><span>Assessment timeline</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="lessonScreen" class="screen">
+    <div class="container lesson-view">
+      <div class="topbar">
+        <div class="brand"><div class="logo"><i class="fa-solid fa-book-open"></i></div><div>360 Academy<small>Interactive Lessons</small></div></div>
+        <button class="btn btn-secondary" onclick="goTo('classroomScreen')"><i class="fa-solid fa-door-open"></i> Classroom</button>
+      </div>
+      <div id="slideCard" class="slide-card card"></div>
+      <div class="lesson-nav">
+        <button id="prevLesson" class="btn btn-secondary" onclick="changeLesson(-1)"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+        <button id="nextLesson" class="btn btn-primary" onclick="changeLesson(1)">Next Lesson <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="quizScreen" class="screen">
+    <div class="container quiz-shell">
+      <div class="quiz-header">
+        <div class="brand"><div class="logo"><i class="fa-solid fa-list-check"></i></div><div>Knowledge Quiz<small>10 questions • Pass at 80%</small></div></div>
+        <div class="timer"><i class="fa-regular fa-clock"></i> <span id="timer">10:00</span></div>
+      </div>
+      <div class="question-card card">
+        <div class="question-meta"><span id="questionCount">Question 1 of 10</span><span id="liveScore">Score: 0</span></div>
+        <h2 id="questionText"></h2>
+        <div id="choices" class="choices"></div>
+        <div id="explanation" class="explanation"></div>
+        <div class="quiz-actions">
+          <button id="quizNext" class="btn btn-primary" onclick="nextQuestion()" disabled>Next Question <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="container">
+      <div class="result-card card">
+        <div id="scoreRing" class="score-ring" style="--score-angle:0deg">
+          <div class="score-text"><strong id="finalScore">0</strong><small>out of 100</small></div>
+        </div>
+        <div id="resultStatus" class="status-badge pass"><i class="fa-solid fa-circle-check"></i> PASS</div>
+        <div class="award"><i id="awardIcon" class="fa-solid fa-medal"></i></div>
+        <h2 id="resultTitle">Congratulations!</h2>
+        <p id="resultMessage">You have completed the academy.</p>
+        <div class="result-actions">
+          <button id="certificateBtn" class="btn btn-primary" onclick="openCertificate()"><i class="fa-solid fa-certificate"></i> Certificate</button>
+          <button class="btn btn-secondary" onclick="showLeaderboard()"><i class="fa-solid fa-ranking-star"></i> Leaderboard</button>
+          <button class="btn btn-soft" onclick="startQuiz()"><i class="fa-solid fa-rotate-right"></i> Retake Quiz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboardScreen" class="screen">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand"><div class="logo"><i class="fa-solid fa-trophy"></i></div><div>Academy Leaderboard<small>Top 10 scores</small></div></div>
+        <button class="btn btn-secondary" onclick="goTo('resultScreen')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      </div>
+      <div class="leaderboard card">
+        <div class="leader-row header"><span>Rank</span><span>Learner</span><span>Score</span><span>Status</span></div>
+        <div id="leaderRows"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="chatbot-button" onclick="toggleChat()" aria-label="Open AI Assistant"><i class="fa-solid fa-robot"></i></button>
+<div id="chatPanel" class="chat-panel">
+  <div class="chat-head">
+    <strong><i class="fa-solid fa-robot"></i> 360 AI Assistant</strong>
+    <button class="icon-btn" onclick="toggleChat(false)"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="chatBody" class="chat-body">
+    <div class="bubble ai">Hello! I can help you understand participant selection, assessment roles, timelines, and reports.</div>
+    <div class="suggestions">
+      <button class="chip" onclick="askSuggestion('What is Matrix Manager?')">What is Matrix Manager?</button>
+      <button class="chip" onclick="askSuggestion('How many Customers are required?')">How many Customers?</button>
+      <button class="chip" onclick="askSuggestion('Who can read the final report?')">Who can read the report?</button>
+    </div>
+  </div>
+  <div class="chat-input">
+    <input id="chatInput" class="input" placeholder="Ask about 360 Assessment..." onkeydown="if(event.key==='Enter') sendChat()" />
+    <button class="btn btn-primary" onclick="sendChat()"><i class="fa-solid fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div id="certificateModal" class="certificate-modal">
+  <div class="certificate">
+    <div class="modal-actions">
+      <button class="icon-btn" onclick="window.print()" title="Print"><i class="fa-solid fa-print"></i></button>
+      <button class="icon-btn" onclick="closeCertificate()" title="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="seal"><i class="fa-solid fa-award"></i></div>
+    <p>CERTIFICATE OF COMPLETION</p>
+    <h2>360 Assessment Academy</h2>
+    <p>This certificate is proudly presented to</p>
+    <h3 id="certificateName">Learner</h3>
+    <p>for successfully completing the 360 Assessment Academy<br>and achieving a score of <strong id="certificateScore">0%</strong>.</p>
+    <p style="margin-top:35px">Issued on <span id="certificateDate"></span></p>
+  </div>
+</div>
+
+<script>
+  const state = {
+    name: 'Learner',
+    avatar: '👨',
+    lesson: 0,
+    completedLessons: new Set(),
+    quizIndex: 0,
+    score: 0,
+    answered: false,
+    timerSeconds: 600,
+    timerId: null
+  };
+
+  const lessons = [
+    {
+      label:'Lesson 1',
+      title:'What is 360 Assessment?',
+      icon:'fa-people-arrows',
+      body:`
+        <p>A 360 Assessment gathers structured feedback from people who work with an employee from different perspectives.</p>
+        <ul>
+          <li>Provides a balanced view of observable behavior.</li>
+          <li>Supports self-awareness and development planning.</li>
+          <li>Feedback may include manager, peers, direct reports, customers, and self-assessment.</li>
+        </ul>`
+    },
+    {
+      label:'Lesson 2',
+      title:'How to select participants',
+      icon:'fa-user-check',
+      body:`
+        <p>Select people who have worked with you closely enough to provide fair and specific feedback.</p>
+        <ul>
+          <li>Follow the required participant categories and minimum numbers.</li>
+          <li>Avoid selecting only people likely to give favorable scores.</li>
+          <li>Confirm that each participant has observed your work during the assessment period.</li>
+        </ul>`
+    },
+    {
+      label:'Lesson 3',
+      title:'Assessment Timeline',
+      icon:'fa-calendar-check',
+      body:`
+        <p>Complete each stage within the announced timeline so reports can be generated on schedule.</p>
+        <ul>
+          <li>Participant selection and approval.</li>
+          <li>Assessment completion by all invited raters.</li>
+          <li>Report release and self-reading by employee, manager, and HR.</li>
+        </ul>`
+    }
+  ];
+
+  const quiz = [
+    {
+      q:'What is the main purpose of a 360 Assessment?',
+      options:['To calculate payroll','To gather feedback from multiple perspectives','To approve annual leave','To replace all manager discussions'],
+      correct:1,
+      explain:'A 360 Assessment combines feedback from several working relationships to support balanced development insights.'
+    },
+    {
+      q:'Who should be selected as a participant?',
+      options:['Anyone in the company','Only close friends','People who have observed your work','Only HR employees'],
+      correct:2,
+      explain:'Participants should know your work well enough to provide fair, evidence-based feedback.'
+    },
+    {
+      q:'What is a Matrix Manager?',
+      options:['A second reporting manager in a matrix structure','A system administrator','An external customer','A payroll approver'],
+      correct:0,
+      explain:'A Matrix Manager is an additional manager who oversees work across another function, project, or reporting line.'
+    },
+    {
+      q:'Why should participant selection be balanced?',
+      options:['To make the process longer','To receive only positive scores','To obtain diverse and fair perspectives','To reduce the number of questions'],
+      correct:2,
+      explain:'Balanced selection reduces bias and improves the quality of the overall feedback.'
+    },
+    {
+      q:'When should an assessor complete the form?',
+      options:['Any time next year','Within the announced assessment window','Only after payroll closes','Only during a meeting'],
+      correct:1,
+      explain:'All assessors should complete the form within the official timeline so the report can be generated correctly.'
+    },
+    {
+      q:'What should you do when you do not understand a question?',
+      options:['Select the highest score','Skip all remaining questions','Read the guidance or ask HR/AI for clarification','Ask another person to answer for you'],
+      correct:2,
+      explain:'Use the available guidance and support channels rather than guessing.'
+    },
+    {
+      q:'What makes feedback useful?',
+      options:['It is specific and based on observed behavior','It contains only praise','It is anonymous gossip','It compares salary levels'],
+      correct:0,
+      explain:'Useful feedback is specific, respectful, and connected to behavior that the assessor has actually observed.'
+    },
+    {
+      q:'Who may read the released report in this academy flow?',
+      options:['Only IT','Employee, manager, and HR','External customers only','No one'],
+      correct:1,
+      explain:'After assessment completion, the employee, manager, and HR can read the report according to the defined process and permissions.'
+    },
+    {
+      q:'What is the passing score for this quiz?',
+      options:['50%','60%','70%','80%'],
+      correct:3,
+      explain:'The passing requirement is 80%, equal to at least 8 correct answers out of 10.'
+    },
+    {
+      q:'What should happen after reading the report?',
+      options:['Ignore the result','Use insights for development planning and discussion','Publish it publicly','Change all scores'],
+      correct:1,
+      explain:'The report should support a constructive development conversation and practical action plan.'
+    }
+  ];
+
+  const dummyLeaders = [
+    {name:'Ananya S.', avatar:'👩‍💼', score:100},
+    {name:'Narin P.', avatar:'👨‍💼', score:100},
+    {name:'Pimchanok R.', avatar:'👩', score:90},
+    {name:'Thanawat K.', avatar:'👨', score:90},
+    {name:'Kanya M.', avatar:'👩‍💼', score:90},
+    {name:'Somsak T.', avatar:'👨‍💼', score:80},
+    {name:'Nicha L.', avatar:'👩', score:80},
+    {name:'Pat R.', avatar:'👨', score:80},
+    {name:'Mali C.', avatar:'👩‍💼', score:70},
+    {name:'Krit J.', avatar:'👨‍💼', score:70}
+  ];
+
+  function goTo(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function showOverview(){
+    alert('Learning flow: Choose avatar → Enter classroom → Complete 3 lessons → Ask AI → Take 10-question quiz → Earn badge and certificate.');
+  }
+
+  function selectAvatar(el){
+    document.querySelectorAll('.avatar-option').forEach(a=>a.classList.remove('selected'));
+    el.classList.add('selected');
+    state.avatar = el.dataset.avatar;
+  }
+
+  function enterClassroom(){
+    const name = document.getElementById('learnerName').value.trim();
+    if(!name){
+      document.getElementById('learnerName').focus();
+      document.getElementById('learnerName').style.borderColor = 'var(--red)';
+      return;
+    }
+    state.name = name;
+    document.getElementById('miniName').textContent = state.name;
+    document.getElementById('miniAvatar').textContent = state.avatar;
+    buildSeats();
+    updateProgress();
+    goTo('classroomScreen');
+  }
+
+  function buildSeats(){
+    const seats = document.getElementById('seats');
+    const faces = ['👨','👩','👨‍💼','👩‍💼','🧑','👩‍🦱','👨‍🦰','👩‍🦰'];
+    const userSeat = 16;
+    seats.innerHTML = '';
+    for(let i=0;i<30;i++){
+      const isUser = i===userSeat;
+      seats.innerHTML += `
+        <div class="seat ${isUser?'user':''}">
+          <div class="person">${isUser?state.avatar:faces[i%faces.length]}</div>
+          <div class="chair"></div>
+          <div class="seat-name">${isUser?escapeHtml(state.name):''}</div>
+        </div>`;
+    }
+  }
+
+  function startLessons(){
+    state.lesson = 0;
+    renderLesson();
+    goTo('lessonScreen');
+  }
+
+  function renderLesson(){
+    const lesson = lessons[state.lesson];
+    document.getElementById('slideCard').innerHTML = `
+      <div>
+        <span class="eyebrow">${lesson.label} of ${lessons.length}</span>
+        <h2>${lesson.title}</h2>
+        ${lesson.body}
+      </div>
+      <div class="slide-visual"><i class="fa-solid ${lesson.icon}"></i></div>`;
+    document.getElementById('prevLesson').disabled = state.lesson===0;
+    const next = document.getElementById('nextLesson');
+    next.innerHTML = state.lesson===lessons.length-1
+      ? 'Complete Lessons <i class="fa-solid fa-circle-check"></i>'
+      : 'Next Lesson <i class="fa-solid fa-arrow-right"></i>';
+    state.completedLessons.add(state.lesson);
+    updateProgress();
+  }
+
+  function changeLesson(step){
+    if(step===1 && state.lesson===lessons.length-1){
+      goTo('classroomScreen');
+      return;
+    }
+    state.lesson = Math.max(0,Math.min(lessons.length-1,state.lesson+step));
+    renderLesson();
+  }
+
+  function updateProgress(){
+    const percent = Math.round((state.completedLessons.size/lessons.length)*60);
+    document.getElementById('classProgress').style.width = percent+'%';
+    document.getElementById('classProgressText').textContent = percent+'%';
+    for(let i=0;i<lessons.length;i++){
+      const item = document.getElementById('lessonItem'+i);
+      if(item){
+        item.classList.toggle('done',state.completedLessons.has(i));
+        item.querySelector('i').className = state.completedLessons.has(i)
+          ? 'fa-solid fa-circle-check'
+          : 'fa-regular fa-circle';
+      }
+    }
+  }
+
+  function toggleChat(force){
+    const panel = document.getElementById('chatPanel');
+    const shouldOpen = typeof force==='boolean'?force:!panel.classList.contains('open');
+    panel.classList.toggle('open',shouldOpen);
+    if(shouldOpen) setTimeout(()=>document.getElementById('chatInput').focus(),150);
+  }
+
+  function askSuggestion(text){
+    document.getElementById('chatInput').value = text;
+    sendChat();
+  }
+
+  function sendChat(){
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if(!text) return;
+    addBubble(text,'user');
+    input.value='';
+    setTimeout(()=>addBubble(getAIAnswer(text),'ai'),450);
+  }
+
+  function addBubble(text,type){
+    const body = document.getElementById('chatBody');
+    const div = document.createElement('div');
+    div.className='bubble '+type;
+    div.textContent=text;
+    body.appendChild(div);
+    body.scrollTop=body.scrollHeight;
+  }
+
+  function getAIAnswer(text){
+    const t=text.toLowerCase();
+    if(t.includes('matrix')) return 'A Matrix Manager is an additional manager who oversees your work across another function, project, or reporting line. Select this person only when they have directly observed your work.';
+    if(t.includes('customer') || t.includes('how many')) return 'The required number of customers depends on your company policy and role. In this demo, employees should follow the participant category and minimum-count guidance shown by HR.';
+    if(t.includes('report') || t.includes('read')) return 'After all required assessments are completed and the report is released, the employee, direct manager, and HR can read the report according to their assigned permissions.';
+    if(t.includes('participant')) return 'Choose participants who worked with you during the assessment period, can observe your behavior, and provide a balanced perspective. Avoid selecting only close friends.';
+    if(t.includes('timeline') || t.includes('date')) return 'Complete participant selection, approval, and assessment within the official dates announced by HR. Late completion may delay the final report.';
+    return 'This demo AI answers common 360 Assessment questions. Try asking about Matrix Manager, participant selection, customers, timeline, or report access.';
+  }
+
+  function startQuiz(){
+    clearInterval(state.timerId);
+    state.quizIndex=0;
+    state.score=0;
+    state.answered=false;
+    state.timerSeconds=600;
+    updateTimer();
+    state.timerId=setInterval(()=>{
+      state.timerSeconds--;
+      updateTimer();
+      if(state.timerSeconds<=0){
+        clearInterval(state.timerId);
+        finishQuiz();
+      }
+    },1000);
+    renderQuestion();
+    goTo('quizScreen');
+  }
+
+  function updateTimer(){
+    const m=String(Math.floor(state.timerSeconds/60)).padStart(2,'0');
+    const s=String(state.timerSeconds%60).padStart(2,'0');
+    document.getElementById('timer').textContent=`${m}:${s}`;
+  }
+
+  function renderQuestion(){
+    state.answered=false;
+    const item=quiz[state.quizIndex];
+    document.getElementById('questionCount').textContent=`Question ${state.quizIndex+1} of ${quiz.length}`;
+    document.getElementById('liveScore').textContent=`Score: ${state.score}`;
+    document.getElementById('questionText').textContent=item.q;
+    const box=document.getElementById('choices');
+    box.innerHTML='';
+    item.options.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.className='choice';
+      btn.innerHTML=`<strong>${String.fromCharCode(65+i)}.</strong> ${opt}`;
+      btn.onclick=()=>answerQuestion(i,btn);
+      box.appendChild(btn);
+    });
+    document.getElementById('explanation').classList.remove('show');
+    document.getElementById('explanation').textContent='';
+    const next=document.getElementById('quizNext');
+    next.disabled=true;
+    next.innerHTML=state.quizIndex===quiz.length-1
+      ? 'View Result <i class="fa-solid fa-flag-checkered"></i>'
+      : 'Next Question <i class="fa-solid fa-arrow-right"></i>';
+  }
+
+  function answerQuestion(index,button){
+    if(state.answered) return;
+    state.answered=true;
+    const item=quiz[state.quizIndex];
+    const buttons=[...document.querySelectorAll('.choice')];
+    buttons.forEach((b,i)=>{
+      b.disabled=true;
+      if(i===item.correct)b.classList.add('correct');
+    });
+    if(index===item.correct){
+      state.score+=10;
+    }else{
+      button.classList.add('wrong');
+    }
+    document.getElementById('liveScore').textContent=`Score: ${state.score}`;
+    const explanation=document.getElementById('explanation');
+    explanation.innerHTML=`<strong>${index===item.correct?'Correct!':'Not quite.'}</strong> ${item.explain}`;
+    explanation.classList.add('show');
+    document.getElementById('quizNext').disabled=false;
+  }
+
+  function nextQuestion(){
+    if(!state.answered)return;
+    if(state.quizIndex<quiz.length-1){
+      state.quizIndex++;
+      renderQuestion();
+    }else finishQuiz();
+  }
+
+  function finishQuiz(){
+    clearInterval(state.timerId);
+    const pass=state.score>=80;
+    document.getElementById('finalScore').textContent=state.score;
+    document.getElementById('scoreRing').style.setProperty('--score-angle',(state.score*3.6)+'deg');
+    const badge=document.getElementById('resultStatus');
+    badge.className='status-badge '+(pass?'pass':'fail');
+    badge.innerHTML=pass
+      ? '<i class="fa-solid fa-circle-check"></i> PASS'
+      : '<i class="fa-solid fa-circle-xmark"></i> FAIL';
+    document.getElementById('resultTitle').textContent=pass?'Congratulations, '+state.name+'!':'Keep learning, '+state.name+'.';
+    document.getElementById('resultMessage').textContent=pass
+      ? 'You passed the academy and earned the 360 Assessment Ready badge.'
+      : 'You need at least 80%. Review the lessons and retake the quiz.';
+    document.getElementById('awardIcon').className=pass?'fa-solid fa-medal':'fa-solid fa-book-open-reader';
+    document.getElementById('certificateBtn').disabled=!pass;
+    document.getElementById('classProgress').style.width=(pass?'100%':'80%');
+    document.getElementById('classProgressText').textContent=(pass?'100%':'80%');
+    saveResult();
+    goTo('resultScreen');
+  }
+
+  function saveResult(){
+    const latest={name:state.name,avatar:state.avatar,score:state.score};
+    localStorage.setItem('academyLatest',JSON.stringify(latest));
+  }
+
+  function showLeaderboard(){
+    const rows=[...dummyLeaders];
+    const existing=rows.findIndex(x=>x.name.toLowerCase()===state.name.toLowerCase());
+    if(existing>=0){
+      if(state.score>rows[existing].score)rows[existing]={name:state.name,avatar:state.avatar,score:state.score};
+    }else{
+      rows.push({name:state.name,avatar:state.avatar,score:state.score});
+    }
+    rows.sort((a,b)=>b.score-a.score || a.name.localeCompare(b.name));
+    const top=rows.slice(0,10);
+    document.getElementById('leaderRows').innerHTML=top.map((x,i)=>`
+      <div class="leader-row">
+        <span class="rank ${i<3?'top':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</span>
+        <span class="person-cell"><span>${x.avatar}</span><span>${escapeHtml(x.name)}</span></span>
+        <span class="score-pill">${x.score}</span>
+        <span>${x.score>=80?'PASS':'RETRY'}</span>
+      </div>`).join('');
+    goTo('leaderboardScreen');
+  }
+
+  function openCertificate(){
+    if(state.score<80)return;
+    document.getElementById('certificateName').textContent=state.name;
+    document.getElementById('certificateScore').textContent=state.score+'%';
+    document.getElementById('certificateDate').textContent=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+    document.getElementById('certificateModal').classList.add('open');
+  }
+
+  function closeCertificate(){
+    document.getElementById('certificateModal').classList.remove('open');
+  }
+
+  function escapeHtml(value){
+    return String(value).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  document.getElementById('certificateModal').addEventListener('click',e=>{
+    if(e.target.id==='certificateModal')closeCertificate();
+  });
+</script>
+</body>
+</html>
